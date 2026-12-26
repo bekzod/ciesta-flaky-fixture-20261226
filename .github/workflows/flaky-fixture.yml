@@ -1,0 +1,89 @@
+name: Flaky detector fixture
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python -m pip install pytest==9.0.2
+      - run: python -m pytest -v test_checkout.py
+        working-directory: flaky-fixture
+  go:
+    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: go mod init example.com/ciesta-fixture && go test -v -count=1
+        working-directory: flaky-fixture
+  rust:
+    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: cargo test --color never
+        working-directory: flaky-fixture/rust
+  bun:
+    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - run: bun test flaky-fixture/bun.test.ts --reporter=junit --reporter-outfile=junit.xml
+      - name: "Ciesta tests: fixture-bun @${{ github.sha }}"
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ciesta-tests-${{ github.run_attempt }}-fixture-bun
+          if-no-files-found: error
+          retention-days: 7
+          path: junit.xml
+  java:
+    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: mvn -B -f flaky-fixture/java/pom.xml test
+      - name: "Ciesta tests: fixture-java @${{ github.sha }}"
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ciesta-tests-${{ github.run_attempt }}-fixture-java
+          if-no-files-found: error
+          retention-days: 7
+          path: flaky-fixture/java/target/surefire-reports/TEST-fixture.CheckoutTest.xml
+  playwright:
+    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: npm install --no-package-lock --no-save @playwright/test@1.61.1
+        working-directory: flaky-fixture
+      - run: npx --no-install playwright test
+        working-directory: flaky-fixture
+      - name: "Ciesta tests: fixture-playwright @${{ github.sha }}"
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ciesta-tests-${{ github.run_attempt }}-fixture-playwright
+          if-no-files-found: error
+          retention-days: 7
+          path: flaky-fixture/playwright-report.json
