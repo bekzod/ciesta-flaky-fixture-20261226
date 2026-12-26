@@ -15,7 +15,8 @@ jobs:
       - run: python -m pytest -v test_checkout.py
         working-directory: flaky-fixture
   go:
-    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    if: >-
+      ${{ !startsWith(github.event.head_commit.message, 'Lifecycle:') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -24,7 +25,8 @@ jobs:
       - run: go mod init example.com/ciesta-fixture && go test -v -count=1
         working-directory: flaky-fixture
   rust:
-    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    if: >-
+      ${{ !startsWith(github.event.head_commit.message, 'Lifecycle:') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -33,7 +35,8 @@ jobs:
       - run: cargo test --color never
         working-directory: flaky-fixture/rust
   bun:
-    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    if: >-
+      ${{ !startsWith(github.event.head_commit.message, 'Lifecycle:') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -53,7 +56,8 @@ jobs:
           retention-days: 7
           path: junit.xml
   java:
-    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    if: >-
+      ${{ !startsWith(github.event.head_commit.message, 'Lifecycle:') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -69,7 +73,8 @@ jobs:
           retention-days: 7
           path: flaky-fixture/java/target/surefire-reports/TEST-fixture.CheckoutTest.xml
   playwright:
-    if: '!startsWith(github.event.head_commit.message, "Lifecycle:")'
+    if: >-
+      ${{ !startsWith(github.event.head_commit.message, 'Lifecycle:') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
