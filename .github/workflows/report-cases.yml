@@ -1,0 +1,33 @@
+name: Report-only detector cases
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Deterministic outcome
+        type: choice
+        options: [rerun, mixed-fail, mixed-pass]
+        required: true
+permissions:
+  contents: read
+jobs:
+  junit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - run: bun test report-fixture/outcomes.test.ts --reporter=junit --reporter-outfile=junit.xml > "$RUNNER_TEMP/test.log" 2>&1
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+      - name: "Ciesta tests: fixture-junit-only @${{ github.sha }}"
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ciesta-tests-${{ github.run_attempt }}-fixture-junit-only
+          path: junit.xml
+          if-no-files-found: error
+          retention-days: 7
